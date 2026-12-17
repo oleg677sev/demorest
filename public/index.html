@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>demorest · Telegram Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #120f0d;
+      --bg-elev: #1c1714;
+      --card: #241d19;
+      --card-2: #2c231e;
+      --text: #f7f1ea;
+      --muted: #b8a99a;
+      --accent: #d49b54;
+      --accent-2: #e7be86;
+      --ok: #38b778;
+      --warn: #e09f3e;
+      --border: rgba(247, 241, 234, 0.1);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif;
+      background: radial-gradient(circle at top right, rgba(212, 155, 84, 0.14), transparent 45%), var(--bg);
+      color: var(--text);
+      padding-bottom: 36px;
+    }
+
+    .app {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: linear-gradient(135deg, var(--card), var(--bg-elev));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      margin: 0 0 4px;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .badge {
+      background: rgba(212, 155, 84, 0.16);
+      color: var(--accent-2);
+      border: 1px solid rgba(212, 155, 84, 0.35);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--bg-elev);
+      padding: 6px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px 8px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #18120e;
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .seg {
+      display: inline-flex;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+    }
+
+    .seg button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .seg button.active {
+      background: var(--card-2);
+      color: var(--accent-2);
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      color: #18120e;
+      border-color: transparent;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .metric {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .metric-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .metric-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .metric-sub {
+      font-size: 11px;
+      color: var(--accent-2);
+      margin-top: 4px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 10px;
+    }
+
+    .report-text {
+      white-space: pre-wrap;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .floor-map {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .table-tile {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .table-tile.selected {
+      border-color: var(--accent);
+      background: rgba(212, 155, 84, 0.14);
+    }
+
+    .table-tile.booked {
+      border-color: rgba(224, 159, 62, 0.5);
+    }
+
+    .table-name {
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .table-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    input, select {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+
+    .booking-item, .menu-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .booking-item:last-child, .menu-item:last-child {
+      border-bottom: 0;
+    }
+
+    .price {
+      font-weight: 700;
+      color: var(--accent-2);
+      white-space: nowrap;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      background: #2b221b;
+      color: var(--text);
+      border: 1px solid var(--accent);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      z-index: 999;
+      display: none;
+    }
+
+    .toast.show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div>
+        <h1 class="brand-title">demorest</h1>
+        <p class="brand-sub" id="tgUserLabel">Poster POS · Gemini 3.5 Flash-Lite · UAH (грн)</p>
+      </div>
+      <div class="badge" id="dateBadge">Сегодня</div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="reports">X / Z-отчёты</button>
+      <button class="tab-btn" data-tab="floor">Карта зала</button>
+      <button class="tab-btn" data-tab="menu">Меню Poster</button>
+    </div>
+
+    <!-- ВКЛАДКА 1: X / Z-ОТЧЁТЫ -->
+    <section class="panel active" id="panel-reports">
+      <div class="toolbar">
+        <div class="seg">
+          <button class="active" id="btnTypeX" onclick="setReportType('X')">X-отчёт</button>
+          <button id="btnTypeZ" onclick="setReportType('Z')">Z-отчёт</button>
+        </div>
+        <div class="actions">
+          <button class="btn" id="btnRefresh" onclick="loadReport()">Обновить</button>
+          <button class="btn primary" id="btnSendTg" onclick="sendReportToTg()">В Telegram</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="metric">
+          <div class="metric-label">Выручка за день</div>
+          <div class="metric-value" id="mRevenue">— грн</div>
+          <div class="metric-sub" id="mChecks">Чеков: — · Ср. чек: — грн</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Нал / Безнал</div>
+          <div class="metric-value" id="mCash">— грн</div>
+          <div class="metric-sub" id="mCard">Безнал: — грн</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Внесения / Инкассация</div>
+          <div class="metric-value" id="mDeposits">— грн</div>
+          <div class="metric-sub" id="mCollections">Инкассация: — грн</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Списания</div>
+          <div class="metric-value" id="mWriteOffs">— грн</div>
+          <div class="metric-sub">Акты списания Poster</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Аналитическая сводка (Gemini · грн)</h2>
+        <p class="report-text" id="reportText">Загрузка данных из Poster и Gemini...</p>
+      </div>
+    </section>
+
+    <!-- ВКЛАДКА 2: КАРТА ЗАЛА И БРОНИ -->
+    <section class="panel" id="panel-floor">
+      <div class="card">
+        <h2 class="card-title">Интерактивная карта зала (гости и стафф)</h2>
+        <div class="floor-map" id="floorMap"></div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label>Выбранный стол</label>
+            <input type="text" id="bTableLabel" readonly />
+          </div>
+          <div class="field">
+            <label>Гостей</label>
+            <input type="number" id="bGuests" min="1" max="30" value="2" />
+          </div>
+          <div class="field">
+            <label>Имя гостя</label>
+            <input type="text" id="bGuestName" placeholder="Например, Александр" />
+          </div>
+          <div class="field">
+            <label>Контакт / телефон</label>
+            <input type="text" id="bContact" placeholder="+380..." />
+          </div>
+          <div class="field">
+            <label>Дата</label>
+            <input type="date" id="bDate" />
+          </div>
+          <div class="field">
+            <label>Время</label>
+            <input type="time" id="bTime" value="19:30" />
+          </div>
+          <div class="field full">
+            <label>Пожелания / заметка</label>
+            <input type="text" id="bNotes" placeholder="У окна, тихий столик, день рождения..." />
+          </div>
+          <div class="field full" style="margin-top: 4px;">
+            <button class="btn primary" onclick="createBooking()">Оформить бронь и уведомить стафф в Telegram</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Активные бронирования</h2>
+        <div id="bookingsList">Загрузка броней...</div>
+      </div>
+    </section>
+
+    <!-- ВКЛАДКА 3: МЕНЮ POSTER -->
+    <section class="panel" id="panel-menu">
+      <div class="card">
+        <h2 class="card-title">Меню из Poster POS (грн)</h2>
+        <div class="field" style="margin-bottom: 10px;">
+          <input type="text" id="menuSearch" placeholder="Поиск по блюдам или категориям..." oninput="renderMenu()" />
+        </div>
+        <div id="menuList">Загрузка меню из Poster...</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      const user = tg.initDataUnsafe?.user;
+      if (user?.first_name) {
+        document.getElementById("tgUserLabel").textContent =
+          `Гость/команда: ${user.first_name} · Poster POS · UAH (грн)`;
+      }
+    }
+
+    let reportType = "X";
+    let currentReportText = "";
+    let selectedTable = { id: "T1", label: "Стол №1 (2 чел.)" };
+    let bookedTableIds = new Set();
+    let menuItems = [];
+
+    const TABLES = [
+      { id: "T1", label: "Стол №1", seats: 2, zone: "Зал" },
+      { id: "T2", label: "Стол №2", seats: 2, zone: "Зал" },
+      { id: "T3", label: "Стол №3", seats: 4, zone: "Зал" },
+      { id: "T4", label: "Стол №4", seats: 4, zone: "У окна" },
+      { id: "T5", label: "Стол №5", seats: 6, zone: "Лаунж" },
+      { id: "T6", label: "Стол №6", seats: 8, zone: "VIP" }
+    ];
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 3200);
+    }
+
+    function fmtUah(n) {
+      return `${Number(n || 0).toFixed(2)} грн`;
+    }
+
+    // Переключение вкладок
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`panel-${btn.dataset.tab}`).classList.add("active");
+        if (btn.dataset.tab === "floor") loadBookings();
+        if (btn.dataset.tab === "menu" && menuItems.length === 0) loadMenu();
+      });
+    });
+
+    function setReportType(type) {
+      reportType = type;
+      document.getElementById("btnTypeX").classList.toggle("active", type === "X");
+      document.getElementById("btnTypeZ").classList.toggle("active", type === "Z");
+      loadReport();
+    }
+
+    async function loadReport() {
+      const btn = document.getElementById("btnRefresh");
+      btn.disabled = true;
+      document.getElementById("reportText").textContent = `Формируем ${reportType}-отчёт в гривнах...`;
+      try {
+        const res = await fetch(`/api/report?type=${encodeURIComponent(reportType)}`);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "Ошибка отчёта");
+
+        const m = data.metrics;
+        document.getElementById("dateBadge").textContent = `${m.dateFormatted} · ${m.reportType}`;
+        document.getElementById("mRevenue").textContent = fmtUah(m.revenueUah);
+        document.getElementById("mChecks").textContent =
+          `Чеков: ${m.checksCount} · Ср. чек: ${fmtUah(m.avgCheckUah)}`;
+        document.getElementById("mCash").textContent = fmtUah(m.cashUah);
+        document.getElementById("mCard").textContent = `Безнал: ${fmtUah(m.cardUah)}`;
+        document.getElementById("mDeposits").textContent = fmtUah(m.depositsUah);
+        document.getElementById("mCollections").textContent = `Инкассация: ${fmtUah(m.collectionsUah)}`;
+        document.getElementById("mWriteOffs").textContent = fmtUah(m.writeOffsUah);
+
+        currentReportText = data.reportText;
+        document.getElementById("reportText").textContent = currentReportText;
+      } catch (err) {
+        document.getElementById("reportText").textContent = `Ошибка: ${err.message}`;
+        showToast(err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function sendReportToTg() {
+      if (!currentReportText) return showToast("Сначала загрузите отчёт");
+      const btn = document.getElementById("btnSendTg");
+      btn.disabled = true;
+      try {
+        const res = await fetch("/api/send-telegram", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: currentReportText })
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "Ошибка отправки");
+        showToast("Отчёт отправлен в Telegram!");
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function renderFloorMap() {
+      const container = document.getElementById("floorMap");
+      container.innerHTML = "";
+      TABLES.forEach((t) => {
+        const div = document.createElement("div");
+        const isBooked = bookedTableIds.has(t.id);
+        div.className = `table-tile ${selectedTable.id === t.id ? "selected" : ""} ${isBooked ? "booked" : ""}`;
+        div.innerHTML = `
+          <div class="table-name">${t.label}</div>
+          <div class="table-meta">${t.zone} · до ${t.seats} гостей${isBooked ? " · Бронь" : ""}</div>
+        `;
+        div.onclick = () => {
+          selectedTable = { id: t.id, label: `${t.label} (${t.zone})` };
+          document.getElementById("bTableLabel").value = selectedTable.label;
+          renderFloorMap();
+        };
+        container.appendChild(div);
+      });
+      document.getElementById("bTableLabel").value = selectedTable.label;
+    }
+
+    async function loadBookings() {
+      try {
+        const res = await fetch("/api/bookings");
+        const data = await res.json();
+        const bookings = data.bookings || [];
+        bookedTableIds = new Set(bookings.map((b) => b.tableId));
+        renderFloorMap();
+
+        const listEl = document.getElementById("bookingsList");
+        if (!bookings.length) {
+          listEl.innerHTML = `<div class="table-meta">Броней пока нет. Выберите стол выше и создайте первую.</div>`;
+          return;
+        }
+        listEl.innerHTML = bookings
+          .map(
+            (b) => `
+          <div class="booking-item">
+            <div>
+              <strong>${b.tableLabel}</strong> · ${b.guestName} (${b.guestsCount} чел.)<br/>
+              <span class="table-meta">${b.date} в ${b.time}${b.notes ? ` · ${b.notes}` : ""}</span>
+            </div>
+            <span class="badge">${b.status}</span>
+          </div>`
+          )
+          .join("");
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function createBooking() {
+      const payload = {
+        tableId: selectedTable.id,
+        tableLabel: selectedTable.label,
+        guestName: document.getElementById("bGuestName").value,
+        contact: document.getElementById("bContact").value,
+        date: document.getElementById("bDate").value,
+        time: document.getElementById("bTime").value,
+        guestsCount: document.getElementById("bGuests").value,
+        notes: document.getElementById("bNotes").value,
+        notifyStaff: true
+      };
+
+      try {
+        const res = await fetch("/api/bookings", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "Ошибка бронирования");
+        document.getElementById("bGuestName").value = "";
+        document.getElementById("bNotes").value = "";
+        showToast(`Бронь ${data.booking.id} создана!`);
+        loadBookings();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function loadMenu() {
+      try {
+        const res = await fetch("/api/menu");
+        const data = await res.json();
+        menuItems = data.items || [];
+        renderMenu();
+      } catch (err) {
+        document.getElementById("menuList").textContent = `Ошибка загрузки меню: ${err.message}`;
+      }
+    }
+
+    function renderMenu() {
+      const q = (document.getElementById("menuSearch").value || "").toLowerCase().trim();
+      const filtered = menuItems.filter(
+        (i) => !q || i.name.toLowerCase().includes(q) || i.category.toLowerCase().includes(q)
+      );
+      const el = document.getElementById("menuList");
+      if (!filtered.length) {
+        el.innerHTML = `<div class="table-meta">Позиции не найдены</div>`;
+        return;
+      }
+      el.innerHTML = filtered
+        .map(
+          (i) => `
+        <div class="menu-item">
+          <div>
+            <strong>${i.name}</strong><br/>
+            <span class="table-meta">${i.category}</span>
+          </div>
+          <div class="price">${fmtUah(i.priceUah)}</div>
+        </div>`
+        )
+        .join("");
+    }
+
+    document.getElementById("bDate").value = new Date().toISOString().slice(0, 10);
+    renderFloorMap();
+    loadReport();
+  </script>
+</body>
+</html>
